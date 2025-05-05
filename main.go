@@ -3,10 +3,9 @@ package main
 import (
 	"fmt"
 	"log"
-	"os"
+	"tunesync/spotify"
 
 	"github.com/joho/godotenv"
-	spotifyauth "github.com/zmb3/spotify/v2/auth"
 )
 
 func main() {
@@ -17,26 +16,20 @@ func main() {
 	}
 
 	// Read environment variables
-	clientID := os.Getenv("SPOTIFY_CLIENT_ID")
-	clientSecret := os.Getenv("SPOTIFY_SECRET")
-	redirectURI := os.Getenv("SPOTIFY_REDIRECT_URI")
+	config := spotify.LoadConfigFromEnv()
 
 	fmt.Println("Loaded Environment Variables:")
-	fmt.Println("SPOTIFY_ID:", clientID)
-	fmt.Println("SPOTIFY_SECRET:", clientSecret)
-	fmt.Println("SPOTIFY_REDIRECT_URI:", redirectURI)
+	fmt.Println("SPOTIFY_ID:", config.ClientID)
+	fmt.Println("SPOTIFY_SECRET:", config.ClientSecret)
+	fmt.Println("SPOTIFY_REDIRECT_URI:", config.RedirectURI)
 
 	// Initialize Spotify Authenticator
-	spotifyAuth := spotifyauth.New(
-		spotifyauth.WithClientID(clientID),
-		spotifyauth.WithClientSecret(clientSecret),
-		spotifyauth.WithRedirectURL(redirectURI),
-		spotifyauth.WithScopes(
-			spotifyauth.ScopePlaylistReadPrivate,
-			spotifyauth.ScopePlaylistReadCollaborative,
-		),
-	)
+	spofifyAuthenticator := spotify.NewAuthenticator(config)
 
-	fmt.Println("Spotify Authenticator successfully created!")
-	_ = spotifyAuth // we just create it for now, no usage yet
+	//Generate Authorization URL
+	state := "tunesync-state-1234" // todo : randomize this
+	url := spotify.GenerateAuthURL(spofifyAuthenticator, state)
+	
+	fmt.Println("Open this URL in your browser to login to spotify")
+	fmt.Println(url)
 }

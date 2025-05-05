@@ -10,8 +10,12 @@ run: deps
 
 build: deps
 	@echo "Building tunesync binary..."
-	@go build -o tunesync
+	@go build -o ./out/tunesync.bin main.go
+
+test:
+	@echo "Running tests..."
+	@go test ./...
 
 clean:
 	@echo "Cleaning up..."
-	@rm -f tunesync
+	@rm -rf out
