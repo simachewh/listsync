@@ -1,5 +1,7 @@
 deps:
 	@echo "Downloading Go module dependencies..."
+	@go get github.com/joho/godotenv
+	@go get github.com/zmb3/spotify/v2/auth
 	@go mod tidy
 
 run: deps
