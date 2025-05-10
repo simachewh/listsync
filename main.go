@@ -2,8 +2,8 @@ package main
 
 import (
 	"fmt"
+	"listsync/spotify"
 	"log"
-	"tunesync/spotify"
 
 	"github.com/joho/godotenv"
 )
@@ -27,9 +27,9 @@ func main() {
 	spofifyAuthenticator := spotify.NewAuthenticator(config)
 
 	//Generate Authorization URL
-	state := "tunesync-state-1234" // todo : randomize this
+	state := "listsync-state-1234" // todo : randomize this
 	url := spotify.GenerateAuthURL(spofifyAuthenticator, state)
-	
+
 	fmt.Println("Open this URL in your browser to login to spotify")
 	fmt.Println(url)
 }

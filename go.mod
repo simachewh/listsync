@@ -1,4 +1,4 @@
-module tunesync
+module listsync
 
 go 1.23.3
 

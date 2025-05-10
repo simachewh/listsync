@@ -5,12 +5,12 @@ deps:
 	@go mod tidy
 
 run: deps
-	@echo "Running tunesync..."
+	@echo "Running listsync..."
 	@go run main.go
 
 build: deps
-	@echo "Building tunesync binary..."
-	@go build -o ./out/tunesync.bin main.go
+	@echo "Building listsync binary..."
+	@go build -o ./out/listsync.bin main.go
 
 test:
 	@echo "Running tests..."
