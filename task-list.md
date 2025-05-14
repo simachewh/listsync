@@ -16,3 +16,4 @@ This way, the task is marked as done exactly when it is done. Ths single commit 
 - [X] #01 Rename the app from tunesync to listsync
 - [ ] #02 Spotify authorize callback handler
 - [ ] #03 Link task list with github issues. Could this be automated?
+- [ ] #04 Add a web server
