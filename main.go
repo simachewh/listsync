@@ -2,10 +2,10 @@ package main
 
 import (
 	"fmt"
+	"github.com/joho/godotenv"
+	"listsync/server"
 	"listsync/spotify"
 	"log"
-
-	"github.com/joho/godotenv"
 )
 
 func main() {
@@ -32,4 +32,10 @@ func main() {
 
 	fmt.Println("Open this URL in your browser to login to spotify")
 	fmt.Println(url)
+	
+	serverErr := server.Start()
+	if serverErr != nil {
+		log.Fatalf("Server failed to start: %v", serverErr)
+	}
+	fmt.Println("Listening on port http://localhost:8080")
 }
