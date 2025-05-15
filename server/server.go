@@ -9,17 +9,21 @@ import (
 func SetupRoutes() *gin.Engine {
 	r := gin.Default()
 
-	r.GET("/callback", func(c *gin.Context) {
-		spotify.CallbackHandler(c.Writer, c.Request)
-	})
+	r.GET("/callback", handleCallback)
 
-	r.GET("/authzsuccess", func(c *gin.Context) {
-		c.String(http.StatusOK, "Authorization successful")
-	})
+	r.GET("/authzsuccess", handleAuthzSuccess)
 	return r
 }
 
 func Start() error {
 	r := SetupRoutes()
 	return r.Run(":8080")
+}
+
+func handleCallback(c *gin.Context) {
+	spotify.CallbackHandler(c.Writer, c.Request)
+}
+
+func handleAuthzSuccess(c *gin.Context) {
+	c.String(http.StatusOK, "Authorization successful")
 }
