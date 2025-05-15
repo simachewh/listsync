@@ -3,6 +3,7 @@ package server
 import (
 	"github.com/gin-gonic/gin"
 	"listsync/spotify"
+	"net/http"
 )
 
 func SetupRoutes() *gin.Engine {
@@ -10,6 +11,10 @@ func SetupRoutes() *gin.Engine {
 
 	r.GET("/callback", func(c *gin.Context) {
 		spotify.CallbackHandler(c.Writer, c.Request)
+	})
+
+	r.GET("/authzsuccess", func(c *gin.Context) {
+		c.String(http.StatusOK, "Authorization successful")
 	})
 	return r
 }
