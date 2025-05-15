@@ -2,7 +2,7 @@ package server
 
 import (
 	"github.com/gin-gonic/gin"
-	"listsync/spotify"
+	"listsync/spotify/authz"
 	"net/http"
 )
 
