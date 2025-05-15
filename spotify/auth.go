@@ -5,21 +5,21 @@ import (
 	"os"
 )
 
-type SpotifyConfig struct {
+type Config struct {
 	ClientID     string
 	ClientSecret string
 	RedirectURI  string
 }
 
-func LoadConfigFromEnv() SpotifyConfig {
-	return SpotifyConfig{
+func LoadConfigFromEnv() Config {
+	return Config{
 		ClientID:     os.Getenv("SPOTIFY_CLIENT_ID"),
 		ClientSecret: os.Getenv("SPOTIFY_SECRET"),
 		RedirectURI:  os.Getenv("SPOTIFY_REDIRECT_URI"),
 	}
 }
 
-func NewAuthenticator(cfg SpotifyConfig) *spotifyAuth.Authenticator {
+func NewAuthenticator(cfg Config) *spotifyAuth.Authenticator {
 	return spotifyAuth.New(
 		spotifyAuth.WithClientID(cfg.ClientID),
 		spotifyAuth.WithClientSecret(cfg.ClientSecret),

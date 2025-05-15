@@ -26,7 +26,7 @@ func TestLoadConfigFromEnv(t *testing.T) {
 }
 
 func TestGenerateAuthURL(t *testing.T) {
-	cfg := SpotifyConfig{
+	cfg := Config{
 		ClientID:     "fake-client-id",
 		ClientSecret: "fake-client-secret",
 		RedirectURI:  "http://localhost:8080/callback",
