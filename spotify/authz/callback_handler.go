@@ -1,12 +1,15 @@
 package spotify
 
-import "net/http"
+import (
+	"github.com/gin-gonic/gin"
+	"net/http"
+)
 
-func CallbackHandler(w http.ResponseWriter, r *http.Request) {
-	code := r.URL.Query().Get("code")
+func CallbackHandler(c *gin.Context) {
+	code := c.Query("code")
 	if code == "" {
-		http.Error(w, "missing authorization code", http.StatusBadRequest)
+		c.String(http.StatusBadRequest, "missing authorization code")
 		return
 	}
-	http.Redirect(w, r, "/authzsuccess", http.StatusFound)
+	c.Redirect(http.StatusFound, "/authzsuccess")
 }
