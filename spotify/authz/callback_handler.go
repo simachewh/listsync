@@ -5,7 +5,7 @@ import (
 	"net/http"
 )
 
-func CallbackHandler(c *gin.Context) {
+func HandleCallback(c *gin.Context) {
 	code := c.Query("code")
 	if code == "" {
 		c.String(http.StatusBadRequest, "missing authorization code")
