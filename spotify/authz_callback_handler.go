@@ -8,5 +8,5 @@ func CallbackHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "missing authorization code", http.StatusBadRequest)
 		return
 	}
-	http.Redirect(w, r, "/success", http.StatusFound)
+	http.Redirect(w, r, "/authzsuccess", http.StatusFound)
 }
