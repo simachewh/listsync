@@ -8,7 +8,7 @@ import (
 func SetupRoutes() *gin.Engine {
 	r := gin.Default()
 
-	r.GET("/callback", spotify.CallbackHandler)
+	r.GET("/callback", spotify.HandleCallback)
 
 	r.GET("/authzsuccess", spotify.HandleAuthzSuccess)
 	return r

@@ -11,7 +11,7 @@ func TestCallbackHandler_RedirectsWitCode(t *testing.T) {
 	// arrange
 	gin.SetMode(gin.TestMode)
 	router := gin.New()
-	router.GET("/callback", CallbackHandler)
+	router.GET("/callback", HandleCallback)
 
 	req := httptest.NewRequest(http.MethodGet, "/callback?code=auth1234", nil)
 	w := httptest.NewRecorder()
@@ -32,7 +32,7 @@ func TestCallbackHandler_MissingCodeReturnsBadRequest(t *testing.T) {
 	// Arrange
 	gin.SetMode(gin.TestMode)
 	router := gin.New()
-	router.GET("/callback", CallbackHandler)
+	router.GET("/callback", HandleCallback)
 
 	req := httptest.NewRequest(http.MethodGet, "/callback?code=", nil)
 	w := httptest.NewRecorder()
