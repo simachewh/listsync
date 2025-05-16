@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"github.com/joho/godotenv"
 	"listsync/server"
-	"listsync/spotify"
+	"listsync/spotifyclient"
 	"log"
 )
 
@@ -16,14 +16,14 @@ func main() {
 	}
 
 	// Read environment variables
-	config := spotify.LoadConfigFromEnv()
+	config := spotifyclient.LoadConfigFromEnv()
 
 	// Initialize Spotify Authenticator
-	spotifyAuthenticator := spotify.NewAuthenticator(config)
+	spotifyAuthenticator := spotifyclient.NewAuthenticator(config)
 
 	//Generate Authorization URL
 	state := "listsync-state-1234" // todo : randomize this
-	url := spotify.GenerateAuthURL(spotifyAuthenticator, state)
+	url := spotifyclient.GenerateAuthURL(spotifyAuthenticator, state)
 
 	fmt.Println("Open this URL in your browser to login to spotify")
 	fmt.Println(url)
