@@ -43,3 +43,10 @@ func TestCallbackHandler_MissingCodeReturnsBadRequest(t *testing.T) {
 		t.Errorf("got status code %d, want %d", w.Code, http.StatusBadRequest)
 	}
 }
+
+func TestCallbackHandler_ExchangeCodeForToken(t *testing.T) {
+	// Arrange
+	router := gin.New()
+	router.GET("/callback", HandleCallback)
+
+}

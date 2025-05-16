@@ -1,4 +1,4 @@
-package spotify
+package spotifyclient
 
 import (
 	"os"
