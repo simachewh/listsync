@@ -2,6 +2,7 @@ package spotify
 
 import (
 	"github.com/gin-gonic/gin"
+	"listsync/spotifyclient"
 	"net/http"
 )
 
@@ -11,5 +12,6 @@ func HandleCallback(c *gin.Context) {
 		c.String(http.StatusBadRequest, "missing authorization code")
 		return
 	}
+	spotifyclient.Store.AuthCode = code
 	c.Redirect(http.StatusFound, "/authzsuccess")
 }
