@@ -14,7 +14,7 @@ func TestCallbackHandler_RedirectsWitCode(t *testing.T) {
 	router := gin.New()
 	router.GET("/callback", HandleCallback)
 	spotifyclient.Store.AuthCode = ""
-	
+
 	req := httptest.NewRequest(http.MethodGet, "/callback?code=auth1234", nil)
 	w := httptest.NewRecorder()
 
@@ -32,6 +32,39 @@ func TestCallbackHandler_RedirectsWitCode(t *testing.T) {
 	if spotifyclient.Store.AuthCode != "auth1234" {
 		t.Errorf("Expected store.AuthCode to be set")
 	}
+}
+
+func TestCallbackHandler_ExchangeCodeForToken(t *testing.T) {
+	// Arrange
+	spotifyclient.Store.AuthCode = ""
+	spotifyclient.Store.Token = nil
+
+	gin.SetMode(gin.TestMode)
+	router := gin.New()
+	router.GET("/callback", HandleCallback)
+
+	req := httptest.NewRequest(http.MethodGet, "/callback?code=auth1234", nil)
+	w := httptest.NewRecorder()
+
+	router.ServeHTTP(w, req)
+
+	if w.Code != http.StatusFound {
+		t.Errorf("Expected HTTP status code %d, got %d", http.StatusFound, w.Code)
+	}
+
+	if spotifyclient.Store.AuthCode != "auth1234" {
+		t.Errorf("Expected store.AuthCode to be set")
+	}
+
+	if spotifyclient.Store.Token == nil {
+		t.Errorf("Expected store.Token to be set")
+	}
+
+	locationHeader := w.Header().Get("Location")
+	if locationHeader != "/authzsuccess" {
+		t.Errorf("Expected location header %s, got %s", "/authzsuccess", locationHeader)
+	}
+
 }
 
 func TestCallbackHandler_MissingCodeReturnsBadRequest(t *testing.T) {
@@ -53,11 +86,4 @@ func TestCallbackHandler_MissingCodeReturnsBadRequest(t *testing.T) {
 	if spotifyclient.Store.AuthCode != "" {
 		t.Errorf("got store.AuthCode %v, want empty string", spotifyclient.Store.AuthCode)
 	}
-}
-
-func TestCallbackHandler_ExchangeCodeForToken(t *testing.T) {
-	// Arrange
-	router := gin.New()
-	router.GET("/callback", HandleCallback)
-
 }
