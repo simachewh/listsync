@@ -31,7 +31,7 @@ func TestGenerateAuthURL(t *testing.T) {
 		ClientSecret: "fake-client-secret",
 		RedirectURI:  "http://localhost:8080/callback",
 	}
-	authenticator := NewAuthenticator(cfg)
+	authenticator := NewAuthenticator()
 	authURL := GenerateAuthURL(authenticator, "fake-state")
 	if !strings.Contains(authURL, spotifyauth.AuthURL) {
 		t.Errorf("Expected URL to contain spotify authorize endpoint, got '%s'", authURL)

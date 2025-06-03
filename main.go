@@ -15,11 +15,8 @@ func main() {
 		log.Fatalf("Error loading .env file: %v", err)
 	}
 
-	// Read environment variables
-	config := spotifyclient.LoadConfigFromEnv()
-
 	// Initialize Spotify Authenticator
-	spotifyAuthenticator := spotifyclient.NewAuthenticator(config)
+	spotifyAuthenticator := spotifyclient.NewAuthenticator()
 
 	//Generate Authorization URL
 	state := "listsync-state-1234" // todo : randomize this

@@ -28,7 +28,8 @@ func LoadConfigFromEnv() Config {
 	}
 }
 
-func NewAuthenticator(cfg Config) *zmb3auth.Authenticator {
+func NewAuthenticator() *zmb3auth.Authenticator {
+	cfg := LoadConfigFromEnv()
 	return zmb3auth.New(
 		zmb3auth.WithClientID(cfg.ClientID),
 		zmb3auth.WithClientSecret(cfg.ClientSecret),
