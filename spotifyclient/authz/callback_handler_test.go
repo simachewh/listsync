@@ -3,6 +3,7 @@ package spotify
 import (
 	"context"
 	"errors"
+	"fmt"
 	"github.com/gin-gonic/gin"
 	"golang.org/x/oauth2"
 	"listsync/spotifyclient"
@@ -20,17 +21,10 @@ func (f fakeCodeExchanger) Exchange(ctx context.Context, code string) (*oauth2.T
 	return f.token, f.err
 }
 
-func TestCallbackHandler_RedirectsWitCode(t *testing.T) {
-	// arrange
-	gin.SetMode(gin.TestMode)
-	router := gin.New()
-	router.GET("/callback", HandleCallback)
+func TestCallbackHandler_SetsAuthCodeFromQueryParam(t *testing.T) {
 	spotifyclient.Store.AuthCode = ""
-
-	req := httptest.NewRequest(http.MethodGet, "/callback?code=auth1234", nil)
-	w := httptest.NewRecorder()
-
-	router.ServeHTTP(w, req)
+	spotifyclient.Store.Token = nil
+	w, _ := setupCallbackTest("auth1234")
 
 	if w.Code != http.StatusFound {
 		t.Errorf("Expected HTTP status code %d, got %d", http.StatusFound, w.Code)
@@ -51,17 +45,10 @@ func TestCallbackHandler_ExchangeCodeForToken(t *testing.T) {
 	auth := &fakeCodeExchanger{
 		token: &oauth2.Token{AccessToken: "mock-access-token"}, err: nil,
 	}
+
 	spotifyclient.Store.AuthCode = ""
 	spotifyclient.Store.Token = nil
-
-	gin.SetMode(gin.TestMode)
-	router := gin.New()
-	router.GET("/callback", HandleCallbackWith(auth))
-
-	req := httptest.NewRequest(http.MethodGet, "/callback?code=auth1234", nil)
-	w := httptest.NewRecorder()
-
-	router.ServeHTTP(w, req)
+	w, _ := setupCallbackTestWith("auth1234", auth)
 
 	if w.Code != http.StatusFound {
 		t.Errorf("Expected HTTP status code %d, got %d", http.StatusFound, w.Code)
@@ -89,14 +76,7 @@ func TestCallbackHandler_ExchangeFailsRedirectsToAuthzFailed(t *testing.T) {
 	}
 	spotifyclient.Store.AuthCode = ""
 	spotifyclient.Store.Token = nil
-
-	gin.SetMode(gin.TestMode)
-	router := gin.New()
-	router.GET("/callback", HandleCallbackWith(auth))
-
-	req := httptest.NewRequest(http.MethodGet, "/callback?code=auth1234", nil)
-	w := httptest.NewRecorder()
-	router.ServeHTTP(w, req)
+	w, _ := setupCallbackTestWith("auth-code-1234", auth)
 
 	if w.Code != http.StatusFound {
 		t.Errorf("Expected HTTP status code %d, got %d", http.StatusFound, w.Code)
@@ -113,16 +93,8 @@ func TestCallbackHandler_ExchangeFailsRedirectsToAuthzFailed(t *testing.T) {
 }
 
 func TestCallbackHandler_MissingCodeReturnsBadRequest(t *testing.T) {
-	// Arrange
-	gin.SetMode(gin.TestMode)
-	router := gin.New()
-	router.GET("/callback", HandleCallback)
 	spotifyclient.Store.AuthCode = ""
-
-	req := httptest.NewRequest(http.MethodGet, "/callback?code=", nil)
-	w := httptest.NewRecorder()
-
-	router.ServeHTTP(w, req)
+	w, _ := setupCallbackTest("")
 
 	if w.Code != http.StatusBadRequest {
 		t.Errorf("got status code %d, want %d", w.Code, http.StatusBadRequest)
@@ -131,4 +103,26 @@ func TestCallbackHandler_MissingCodeReturnsBadRequest(t *testing.T) {
 	if spotifyclient.Store.AuthCode != "" {
 		t.Errorf("got store.AuthCode %v, want empty string", spotifyclient.Store.AuthCode)
 	}
+}
+
+func setupCallbackTest(code string) (*httptest.ResponseRecorder, *gin.Engine) {
+	gin.SetMode(gin.TestMode)
+	router := gin.New()
+	router.GET("/callback", HandleCallback)
+	req := httptest.NewRequest(http.MethodGet, fmt.Sprintf("/callback?code=%s", code), nil)
+	w := httptest.NewRecorder()
+
+	router.ServeHTTP(w, req)
+	return w, router
+}
+
+func setupCallbackTestWith(code string, auth *fakeCodeExchanger) (*httptest.ResponseRecorder, *gin.Engine) {
+	gin.SetMode(gin.TestMode)
+	router := gin.New()
+	router.GET("/callback", HandleCallbackWith(auth))
+	req := httptest.NewRequest(http.MethodGet, fmt.Sprintf("/callback?code=%s", code), nil)
+	w := httptest.NewRecorder()
+	router.ServeHTTP(w, req)
+
+	return w, router
 }
