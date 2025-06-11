@@ -1,11 +1,13 @@
-package spotify
+package authz
 
 import (
 	"context"
+	"net/http"
+
 	"github.com/gin-gonic/gin"
 	"golang.org/x/oauth2"
+
 	"listsync/spotifyclient"
-	"net/http"
 )
 
 type CodeExchanger interface {
