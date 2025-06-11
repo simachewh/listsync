@@ -47,6 +47,7 @@ func NewAuthenticator() *zmb3auth.Authenticator {
 	)
 }
 
-func GenerateAuthURL(authenticator *zmb3auth.Authenticator, state string) string {
+func GenerateAuthURLWith(state string) string {
+	authenticator := NewAuthenticator()
 	return authenticator.AuthURL(state)
 }
