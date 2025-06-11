@@ -1,6 +1,7 @@
 package spotifyclient
 
 import (
+	"fmt"
 	zmb3auth "github.com/zmb3/spotify/v2/auth"
 	"golang.org/x/oauth2"
 
@@ -21,10 +22,16 @@ type TokenStore struct {
 var Store = &TokenStore{}
 
 func LoadConfigFromEnv() Config {
+	clientId := os.Getenv("SPOTIFY_CLIENT_ID")
+	fmt.Println(fmt.Sprintf("ClientID %s", clientId))
+	clientSecret := os.Getenv("SPOTIFY_CLIENT_SECRET")
+	fmt.Println(fmt.Sprintf("ClientSecret %s", "REDUCTED"))
+	redirectURI := os.Getenv("SPOTIFY_REDIRECT_URI")
+	fmt.Println(fmt.Sprintf("RedirectURI %s", redirectURI))
 	return Config{
-		ClientID:     os.Getenv("SPOTIFY_CLIENT_ID"),
-		ClientSecret: os.Getenv("SPOTIFY_SECRET"),
-		RedirectURI:  os.Getenv("SPOTIFY_REDIRECT_URI"),
+		ClientID:     clientId,
+		ClientSecret: clientSecret,
+		RedirectURI:  redirectURI,
 	}
 }
 
