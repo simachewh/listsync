@@ -10,7 +10,7 @@ import (
 
 func TestLoadConfigFromEnv(t *testing.T) {
 	os.Setenv("SPOTIFY_CLIENT_ID", "test-client-id")
-	os.Setenv("SPOTIFY_SECRET", "test-client-secret")
+	os.Setenv("SPOTIFY_CLIENT_SECRET", "test-client-secret")
 	os.Setenv("SPOTIFY_REDIRECT_URI", "http://localhost:8080/callback")
 
 	cfg := LoadConfigFromEnv()
@@ -26,13 +26,7 @@ func TestLoadConfigFromEnv(t *testing.T) {
 }
 
 func TestGenerateAuthURL(t *testing.T) {
-	cfg := Config{
-		ClientID:     "fake-client-id",
-		ClientSecret: "fake-client-secret",
-		RedirectURI:  "http://localhost:8080/callback",
-	}
-	authenticator := NewAuthenticator()
-	authURL := GenerateAuthURL(authenticator, "fake-state")
+	authURL := GenerateAuthURLWith("fake-state")
 	if !strings.Contains(authURL, spotifyauth.AuthURL) {
 		t.Errorf("Expected URL to contain spotify authorize endpoint, got '%s'", authURL)
 	}
