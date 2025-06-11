@@ -1,10 +1,11 @@
-package spotify
+package authz
 
 import (
-	"github.com/joho/godotenv"
 	"log"
 	"os"
 	"testing"
+
+	"github.com/joho/godotenv"
 )
 
 func TestMain(m *testing.M) {

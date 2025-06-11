@@ -1,15 +1,17 @@
-package spotify
+package authz
 
 import (
 	"context"
 	"errors"
 	"fmt"
-	"github.com/gin-gonic/gin"
-	"golang.org/x/oauth2"
-	"listsync/spotifyclient"
 	"net/http"
 	"net/http/httptest"
 	"testing"
+
+	"github.com/gin-gonic/gin"
+	"golang.org/x/oauth2"
+
+	"listsync/spotifyclient"
 )
 
 type fakeCodeExchanger struct {

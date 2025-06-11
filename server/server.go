@@ -2,15 +2,16 @@ package server
 
 import (
 	"github.com/gin-gonic/gin"
+
 	"listsync/spotifyclient/authz"
 )
 
 func SetupRoutes() *gin.Engine {
 	r := gin.Default()
 
-	r.GET("/callback", spotify.HandleCallback)
+	r.GET("/callback", authz.HandleCallback)
 
-	r.GET("/authzsuccess", spotify.HandleAuthzSuccess)
+	r.GET("/authzsuccess", authz.HandleAuthzSuccess)
 	return r
 }
 

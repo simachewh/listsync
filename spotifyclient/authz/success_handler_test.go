@@ -1,10 +1,11 @@
-package spotify
+package authz
 
 import (
-	"github.com/gin-gonic/gin"
 	"net/http"
 	"net/http/httptest"
 	"testing"
+
+	"github.com/gin-gonic/gin"
 )
 
 func TestHandleSuccess_Returns200(t *testing.T) {
