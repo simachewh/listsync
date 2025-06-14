@@ -6,16 +6,15 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
-	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
 	"github.com/zmb3/spotify/v2"
 	spotifyauth "github.com/zmb3/spotify/v2/auth"
-	"golang.org/x/oauth2"
 
 	"listsync/spotifyclient"
 	"listsync/spotifyclient/authz"
+	"listsync/testfixtures"
 )
 
 func TestCallbackHandler_ExchangesCodeForToken(t *testing.T) {
@@ -49,12 +48,7 @@ func TestCallbackHandler_ExchangesCodeForToken(t *testing.T) {
 func TestFetchUserPlaylists(t *testing.T) {
 	cfg := spotifyclient.LoadConfigFromEnv()
 	// todo : automate or take this to a fixture
-	spotifyclient.Store.Token = &oauth2.Token{
-		AccessToken:  "BQAvj2CVGp65bZKztqOmV7sytwekn2HuF1vWbTlFAapU3x_5C7h-ag2OLL30mgCsZ8pbXq3iPFsESNLAr82pAx5ELLbHD_qUgOfoQ-X1Hk_shFieDtHGHq9FmgDgBMSqi2cuiC2JIiIFei3yK-LNpHgkSuPE3ZSmdRLlRptZPV9W4ktKmPYlDTIpyt2OvpdUHyfgC1_jOtF9_C8bTKkSkkryQpo9QZf5RSRqKqdv",
-		TokenType:    "Bearer",
-		RefreshToken: "AQD7H21qLIDxvfE7PoplpvrJRCuOrXngMZrd7gcT3nVuiZRyXYxxEtZK2sCRBWK-4orugJghX0cJEerKwl-2V1vORZ0Yx2Pjba-aUvoTO0Vho3yuunZrtJYqxFrgrJLGKs4",
-		Expiry:       time.Unix(1749910207, 0),
-	}
+	spotifyclient.Store.Token, _ = testfixtures.ValidToken()
 
 	if spotifyclient.Store.Token == nil {
 		t.Fatalf("Can't find Token. Expected token to be stored")
