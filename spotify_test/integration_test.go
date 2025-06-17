@@ -14,6 +14,7 @@ import (
 
 	"listsync/spotifyclient"
 	"listsync/spotifyclient/authz"
+	"listsync/spotifyclient/config"
 	"listsync/testfixtures"
 )
 
@@ -46,7 +47,7 @@ func TestCallbackHandler_ExchangesCodeForToken(t *testing.T) {
 }
 
 func TestFetchUserPlaylists(t *testing.T) {
-	cfg := spotifyclient.LoadConfigFromEnv()
+	appConfig := config.Load()
 	// todo : automate or take this to a fixture
 	spotifyclient.Store.Token, _ = testfixtures.ValidToken()
 
@@ -54,7 +55,7 @@ func TestFetchUserPlaylists(t *testing.T) {
 		t.Fatalf("Can't find Token. Expected token to be stored")
 	}
 
-	auth := spotifyauth.New(spotifyauth.WithRedirectURL(cfg.RedirectURI), spotifyauth.WithScopes(spotifyauth.ScopeUserReadPrivate))
+	auth := spotifyauth.New(spotifyauth.WithRedirectURL(appConfig.RedirectUri), spotifyauth.WithScopes(spotifyauth.ScopeUserReadPrivate))
 	httpClient := auth.Client(context.Background(), spotifyclient.Store.Token)
 	client := spotify.New(httpClient)
 
