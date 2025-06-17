@@ -6,6 +6,8 @@ import (
 	"testing"
 
 	spotifyauth "github.com/zmb3/spotify/v2/auth"
+
+	"listsync/spotifyclient/config"
 )
 
 func TestLoadConfigFromEnv(t *testing.T) {
@@ -13,15 +15,15 @@ func TestLoadConfigFromEnv(t *testing.T) {
 	os.Setenv("SPOTIFY_CLIENT_SECRET", "test-client-secret")
 	os.Setenv("SPOTIFY_REDIRECT_URI", "http://localhost:8080/callback")
 
-	cfg := LoadConfigFromEnv()
-	if cfg.ClientID != "test-client-id" {
-		t.Errorf("Expected ClientID to be 'test-client-id', got '%s'", cfg.ClientID)
+	appConfig := config.Load()
+	if appConfig.ClientId != "test-client-id" {
+		t.Errorf("Expected ClientID to be 'test-client-id', got '%s'", appConfig.ClientId)
 	}
-	if cfg.ClientSecret != "test-client-secret" {
-		t.Errorf("Expected ClientSecret to be 'test-client-secret', got '%s'", cfg.ClientSecret)
+	if appConfig.ClientSecret != "test-client-secret" {
+		t.Errorf("Expected ClientSecret to be 'test-client-secret', got '%s'", appConfig.ClientSecret)
 	}
-	if cfg.RedirectURI != "http://localhost:8080/callback" {
-		t.Errorf("Expected RedirectURI to be 'http://localhost:8080/callback', got '%s'", cfg.RedirectURI)
+	if appConfig.RedirectUri != "http://localhost:8080/callback" {
+		t.Errorf("Expected RedirectURI to be 'http://localhost:8080/callback', got '%s'", appConfig.RedirectUri)
 	}
 }
 

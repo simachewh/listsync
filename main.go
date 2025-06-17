@@ -4,17 +4,20 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/joho/godotenv"
-
 	"listsync/server"
 	"listsync/spotifyclient"
+	"listsync/spotifyclient/config"
 )
 
 func main() {
-	// Load .env file
-	err := godotenv.Load()
-	if err != nil {
-		log.Fatalf("Error loading .env file: %v", err)
+	appConfig := config.Load()
+
+	token, loadErr := spotifyclient.LoadTokenFromFile(appConfig.TokenFilePath)
+	if loadErr != nil {
+		return
+	}
+	if token.AccessToken == "" {
+		fmt.Println("No access token found")
 	}
 
 	url := spotifyclient.GenerateAuthURLWith("state-1234")
