@@ -12,10 +12,11 @@ type Config struct {
 	ClientSecret  string
 	RedirectUri   string
 	TokenFilePath string
+	Port          string
 }
 
 func Load() Config {
-	err := godotenv.Load()
+	err := godotenv.Load("../../.env")
 	if err != nil {
 		log.Println("Error loading .env file")
 	}

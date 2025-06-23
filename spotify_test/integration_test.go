@@ -15,7 +15,6 @@ import (
 	"listsync/spotifyclient"
 	"listsync/spotifyclient/authz"
 	"listsync/spotifyclient/config"
-	"listsync/testfixtures"
 )
 
 func TestCallbackHandler_ExchangesCodeForToken(t *testing.T) {
@@ -48,8 +47,12 @@ func TestCallbackHandler_ExchangesCodeForToken(t *testing.T) {
 
 func TestFetchUserPlaylists(t *testing.T) {
 	appConfig := config.Load()
-	// todo : automate or take this to a fixture
-	spotifyclient.Store.Token, _ = testfixtures.ValidToken()
+
+	token, err := spotifyclient.LoadTokenFromFile(appConfig.TokenFilePath)
+	if err != nil {
+		t.Skipf("No token found: %v", err)
+	}
+	spotifyclient.Store.Token = token
 
 	if spotifyclient.Store.Token == nil {
 		t.Fatalf("Can't find Token. Expected token to be stored")
@@ -66,5 +69,8 @@ func TestFetchUserPlaylists(t *testing.T) {
 	}
 	if playlists == nil {
 		t.Fatalf("No playlists found")
+	}
+	for _, playlist := range playlists {
+		t.Logf("Found playlist: %s", playlist.Name)
 	}
 }

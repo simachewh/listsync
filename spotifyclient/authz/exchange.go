@@ -17,3 +17,7 @@ func (e SpotifyTokenExchanger) Exchange(ctx context.Context, code string) (*oaut
 	auth := spotifyclient.NewAuthenticator()
 	return auth.Exchange(ctx, code)
 }
+
+func NewSpotifyTokenExchanger() SpotifyTokenExchanger {
+	return SpotifyTokenExchanger{}
+}
