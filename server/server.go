@@ -4,18 +4,26 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"listsync/spotifyclient/authz"
+	"listsync/spotifyclient/config"
 )
 
+var appConfig config.Config
+
 func SetupRoutes() *gin.Engine {
-	r := gin.Default()
+	router := gin.Default()
+	exchanger := authz.NewSpotifyTokenExchanger()
 
-	r.GET("/callback", authz.HandleCallback)
+	router.GET("/callback", authz.HandleCallbackWith(exchanger))
 
-	r.GET("/authzsuccess", authz.HandleAuthzSuccess)
-	return r
+	router.GET("/authzsuccess", authz.HandleAuthzSuccess)
+	return router
 }
 
 func Start() error {
 	r := SetupRoutes()
-	return r.Run(":8080")
+	port := appConfig.Port
+	if port == "" {
+		port = "8080"
+	}
+	return r.Run(":" + port)
 }

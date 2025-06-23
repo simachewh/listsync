@@ -14,6 +14,11 @@ import (
 	"listsync/spotifyclient"
 )
 
+const (
+	testAuthCode    = "auth-1234"
+	testAccessToken = "fake-token"
+)
+
 type fakeCodeExchanger struct {
 	token *oauth2.Token
 	err   error
@@ -26,18 +31,20 @@ func (f fakeCodeExchanger) Exchange(ctx context.Context, code string) (*oauth2.T
 func TestCallbackHandler_SetsAuthCodeFromQueryParam(t *testing.T) {
 	spotifyclient.Store.AuthCode = ""
 	spotifyclient.Store.Token = nil
-	w, _ := setupCallbackTest("auth1234")
+	auth := &fakeCodeExchanger{token: &oauth2.Token{AccessToken: testAccessToken}, err: nil}
+
+	w, _ := setupCallbackTestWith(testAuthCode, auth)
 
 	if w.Code != http.StatusFound {
 		t.Errorf("Expected HTTP status code %d, got %d", http.StatusFound, w.Code)
 	}
 
 	locationHeader := w.Header().Get("Location")
-	if locationHeader != "/authzsuccess" {
-		t.Errorf("Expected location header %s, got %s", "/authzsuccess", locationHeader)
+	if locationHeader != SuccessRedirectUrl {
+		t.Errorf("Expected location header %s, got %s", SuccessRedirectUrl, locationHeader)
 	}
 
-	if spotifyclient.Store.AuthCode != "auth1234" {
+	if spotifyclient.Store.AuthCode != testAuthCode {
 		t.Errorf("Expected store.AuthCode to be set")
 	}
 }
@@ -45,18 +52,18 @@ func TestCallbackHandler_SetsAuthCodeFromQueryParam(t *testing.T) {
 func TestCallbackHandler_ExchangeCodeForToken(t *testing.T) {
 	// Arrange
 	auth := &fakeCodeExchanger{
-		token: &oauth2.Token{AccessToken: "mock-access-token"}, err: nil,
+		token: &oauth2.Token{AccessToken: testAccessToken}, err: nil,
 	}
 
 	spotifyclient.Store.AuthCode = ""
 	spotifyclient.Store.Token = nil
-	w, _ := setupCallbackTestWith("auth1234", auth)
+	w, _ := setupCallbackTestWith(testAuthCode, auth)
 
 	if w.Code != http.StatusFound {
 		t.Errorf("Expected HTTP status code %d, got %d", http.StatusFound, w.Code)
 	}
 
-	if spotifyclient.Store.AuthCode != "auth1234" {
+	if spotifyclient.Store.AuthCode != testAuthCode {
 		t.Errorf("Expected store.AuthCode to be set")
 	}
 
@@ -65,8 +72,8 @@ func TestCallbackHandler_ExchangeCodeForToken(t *testing.T) {
 	}
 
 	locationHeader := w.Header().Get("Location")
-	if locationHeader != "/authzsuccess" {
-		t.Errorf("Expected location header %s, got %s", "/authzsuccess", locationHeader)
+	if locationHeader != SuccessRedirectUrl {
+		t.Errorf("Expected location header %s, got %s", SuccessRedirectUrl, locationHeader)
 	}
 
 }
@@ -78,7 +85,7 @@ func TestCallbackHandler_ExchangeFailsRedirectsToAuthzFailed(t *testing.T) {
 	}
 	spotifyclient.Store.AuthCode = ""
 	spotifyclient.Store.Token = nil
-	w, _ := setupCallbackTestWith("auth-code-1234", auth)
+	w, _ := setupCallbackTestWith(testAuthCode, auth)
 
 	if w.Code != http.StatusFound {
 		t.Errorf("Expected HTTP status code %d, got %d", http.StatusFound, w.Code)
@@ -89,14 +96,16 @@ func TestCallbackHandler_ExchangeFailsRedirectsToAuthzFailed(t *testing.T) {
 	}
 
 	locationHeader := w.Header().Get("Location")
-	if locationHeader != "/authzfailed" {
-		t.Errorf("Expected location header %s, got %s", "/authzfailed", locationHeader)
+	if locationHeader != FailureRedirectUrl {
+		t.Errorf("Expected location header %s, got %s", FailureRedirectUrl, locationHeader)
 	}
 }
 
 func TestCallbackHandler_MissingCodeReturnsBadRequest(t *testing.T) {
 	spotifyclient.Store.AuthCode = ""
-	w, _ := setupCallbackTest("")
+	auth := &fakeCodeExchanger{token: &oauth2.Token{AccessToken: testAccessToken}, err: nil}
+
+	w, _ := setupCallbackTestWith("", auth)
 
 	if w.Code != http.StatusBadRequest {
 		t.Errorf("got status code %d, want %d", w.Code, http.StatusBadRequest)
@@ -105,17 +114,6 @@ func TestCallbackHandler_MissingCodeReturnsBadRequest(t *testing.T) {
 	if spotifyclient.Store.AuthCode != "" {
 		t.Errorf("got store.AuthCode %v, want empty string", spotifyclient.Store.AuthCode)
 	}
-}
-
-func setupCallbackTest(code string) (*httptest.ResponseRecorder, *gin.Engine) {
-	gin.SetMode(gin.TestMode)
-	router := gin.New()
-	router.GET("/callback", HandleCallback)
-	req := httptest.NewRequest(http.MethodGet, fmt.Sprintf("/callback?code=%s", code), nil)
-	w := httptest.NewRecorder()
-
-	router.ServeHTTP(w, req)
-	return w, router
 }
 
 func setupCallbackTestWith(code string, auth *fakeCodeExchanger) (*httptest.ResponseRecorder, *gin.Engine) {

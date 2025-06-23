@@ -12,18 +12,12 @@ import (
 func main() {
 	appConfig := config.Load()
 
-	token, loadErr := spotifyclient.LoadTokenFromFile(appConfig.TokenFilePath)
-	if loadErr != nil {
-		return
+	token, err := spotifyclient.LoadTokenFromFile(appConfig.TokenFilePath)
+	if err != nil || token.AccessToken == "" {
+		authUrl := spotifyclient.StartAuthFlow()
+		fmt.Println("Open this URL in your browser to login to spotify")
+		fmt.Println(authUrl)
 	}
-	if token.AccessToken == "" {
-		fmt.Println("No access token found")
-	}
-
-	url := spotifyclient.GenerateAuthURLWith("state-1234")
-
-	fmt.Println("Open this URL in your browser to login to spotify")
-	fmt.Println(url)
 
 	serverErr := server.Start()
 	if serverErr != nil {

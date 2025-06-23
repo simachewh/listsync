@@ -1,6 +1,10 @@
 package spotifyclient
 
 import (
+	"crypto/rand"
+	"encoding/base64"
+	"fmt"
+
 	zmb3auth "github.com/zmb3/spotify/v2/auth"
 	"golang.org/x/oauth2"
 
@@ -35,4 +39,23 @@ func NewAuthenticator() *zmb3auth.Authenticator {
 func GenerateAuthURLWith(state string) string {
 	authenticator := NewAuthenticator()
 	return authenticator.AuthURL(state)
+}
+
+func StartAuthFlow() string {
+	state, err := generateState()
+	if err != nil {
+		fmt.Println(fmt.Errorf("error generating state: %v", err))
+	}
+	return GenerateAuthURLWith(state)
+}
+
+func generateState() (string, error) {
+	const size = 16
+	b := make([]byte, size)
+	_, err := rand.Read(b)
+	if err != nil {
+		return "", err
+	}
+	state := base64.URLEncoding.WithPadding(base64.NoPadding).EncodeToString(b)
+	return state, nil
 }
