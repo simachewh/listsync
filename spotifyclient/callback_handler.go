@@ -32,11 +32,13 @@ func (s *AuthService) HandleCallback() gin.HandlerFunc {
 			c.Redirect(http.StatusFound, FailureRedirectUrl)
 			return
 		}
-		saved, saveErr := SaveTokenToFile(appConfig.TokenFilePath, token)
-		if saveErr != nil || !saved {
-			// Auth flow isn't considered failed, since user can still use the app. The user will have to authorize again in the future tho
-			fmt.Println(fmt.Errorf("failed to save token: %v", saveErr))
-			return
+		if appConfig.TokenFilePath != "" {
+			saved, saveErr := SaveTokenToFile(appConfig.TokenFilePath, token)
+			if saveErr != nil || !saved {
+				// Auth flow isn't considered failed, since user can still use the app. The user will have to authorize again in the future tho
+				fmt.Println(fmt.Errorf("failed to save token: %v", saveErr))
+				return
+			}
 		}
 		Store.Token = token
 		c.Redirect(http.StatusFound, SuccessRedirectUrl)
