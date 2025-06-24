@@ -1,4 +1,4 @@
-package authz
+package spotifyclient
 
 import (
 	"context"
@@ -6,12 +6,12 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"testing"
 
 	"github.com/gin-gonic/gin"
+	"github.com/joho/godotenv"
 	"golang.org/x/oauth2"
-
-	"listsync/spotifyclient"
 )
 
 const (
@@ -28,9 +28,14 @@ func (f fakeCodeExchanger) Exchange(ctx context.Context, code string) (*oauth2.T
 	return f.token, f.err
 }
 
+func TestMain(m *testing.M) {
+	_ = godotenv.Load("../.env") // ← for integration tests
+	os.Exit(m.Run())
+}
+
 func TestCallbackHandler_SetsAuthCodeFromQueryParam(t *testing.T) {
-	spotifyclient.Store.AuthCode = ""
-	spotifyclient.Store.Token = nil
+	Store.AuthCode = ""
+	Store.Token = nil
 	auth := &fakeCodeExchanger{token: &oauth2.Token{AccessToken: testAccessToken}, err: nil}
 
 	w, _ := setupCallbackTestWith(testAuthCode, auth)
@@ -44,7 +49,7 @@ func TestCallbackHandler_SetsAuthCodeFromQueryParam(t *testing.T) {
 		t.Errorf("Expected location header %s, got %s", SuccessRedirectUrl, locationHeader)
 	}
 
-	if spotifyclient.Store.AuthCode != testAuthCode {
+	if Store.AuthCode != testAuthCode {
 		t.Errorf("Expected store.AuthCode to be set")
 	}
 }
@@ -55,19 +60,19 @@ func TestCallbackHandler_ExchangeCodeForToken(t *testing.T) {
 		token: &oauth2.Token{AccessToken: testAccessToken}, err: nil,
 	}
 
-	spotifyclient.Store.AuthCode = ""
-	spotifyclient.Store.Token = nil
+	Store.AuthCode = ""
+	Store.Token = nil
 	w, _ := setupCallbackTestWith(testAuthCode, auth)
 
 	if w.Code != http.StatusFound {
 		t.Errorf("Expected HTTP status code %d, got %d", http.StatusFound, w.Code)
 	}
 
-	if spotifyclient.Store.AuthCode != testAuthCode {
+	if Store.AuthCode != testAuthCode {
 		t.Errorf("Expected store.AuthCode to be set")
 	}
 
-	if spotifyclient.Store.Token == nil {
+	if Store.Token == nil {
 		t.Errorf("Expected store.Token to be set")
 	}
 
@@ -83,16 +88,16 @@ func TestCallbackHandler_ExchangeFailsRedirectsToAuthzFailed(t *testing.T) {
 		token: nil,
 		err:   errors.New("mock token exchange error"),
 	}
-	spotifyclient.Store.AuthCode = ""
-	spotifyclient.Store.Token = nil
+	Store.AuthCode = ""
+	Store.Token = nil
 	w, _ := setupCallbackTestWith(testAuthCode, auth)
 
 	if w.Code != http.StatusFound {
 		t.Errorf("Expected HTTP status code %d, got %d", http.StatusFound, w.Code)
 	}
 
-	if spotifyclient.Store.Token != nil {
-		t.Errorf("Expected store.Token to be unset, got %+v", string(spotifyclient.Store.Token.AccessToken))
+	if Store.Token != nil {
+		t.Errorf("Expected store.Token to be unset, got %+v", string(Store.Token.AccessToken))
 	}
 
 	locationHeader := w.Header().Get("Location")
@@ -102,7 +107,7 @@ func TestCallbackHandler_ExchangeFailsRedirectsToAuthzFailed(t *testing.T) {
 }
 
 func TestCallbackHandler_MissingCodeReturnsBadRequest(t *testing.T) {
-	spotifyclient.Store.AuthCode = ""
+	Store.AuthCode = ""
 	auth := &fakeCodeExchanger{token: &oauth2.Token{AccessToken: testAccessToken}, err: nil}
 
 	w, _ := setupCallbackTestWith("", auth)
@@ -111,15 +116,21 @@ func TestCallbackHandler_MissingCodeReturnsBadRequest(t *testing.T) {
 		t.Errorf("got status code %d, want %d", w.Code, http.StatusBadRequest)
 	}
 
-	if spotifyclient.Store.AuthCode != "" {
-		t.Errorf("got store.AuthCode %v, want empty string", spotifyclient.Store.AuthCode)
+	if Store.AuthCode != "" {
+		t.Errorf("got store.AuthCode %v, want empty string", Store.AuthCode)
 	}
 }
 
 func setupCallbackTestWith(code string, auth *fakeCodeExchanger) (*httptest.ResponseRecorder, *gin.Engine) {
 	gin.SetMode(gin.TestMode)
+
+	service := &AuthService{
+		Store:         Store,
+		CodeExchanger: auth,
+	}
+
 	router := gin.New()
-	router.GET("/callback", HandleCallbackWith(auth))
+	router.GET("/callback", service.HandleCallback())
 	req := httptest.NewRequest(http.MethodGet, fmt.Sprintf("/callback?code=%s", code), nil)
 	w := httptest.NewRecorder()
 	router.ServeHTTP(w, req)

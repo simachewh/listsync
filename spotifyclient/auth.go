@@ -1,6 +1,7 @@
 package spotifyclient
 
 import (
+	"context"
 	"crypto/rand"
 	"encoding/base64"
 	"fmt"
@@ -10,6 +11,8 @@ import (
 
 	"listsync/spotifyclient/config"
 )
+
+var Store = &TokenStore{}
 
 type Config struct {
 	ClientID     string
@@ -22,7 +25,21 @@ type TokenStore struct {
 	Token    *oauth2.Token
 }
 
-var Store = &TokenStore{}
+type CodeExchanger interface {
+	Exchange(ctx context.Context, code string) (*oauth2.Token, error)
+}
+
+type AuthService struct {
+	Store         *TokenStore
+	CodeExchanger CodeExchanger
+}
+
+func NewAuthService(store *TokenStore, exchanger CodeExchanger) *AuthService {
+	return &AuthService{
+		Store:         store,
+		CodeExchanger: exchanger,
+	}
+}
 
 func NewAuthenticator() *zmb3auth.Authenticator {
 	appConfig := config.Load()

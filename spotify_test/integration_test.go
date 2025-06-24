@@ -30,8 +30,14 @@ func TestCallbackHandler_ExchangesCodeForToken(t *testing.T) {
 	}
 
 	gin.SetMode(gin.TestMode)
+
+	service := spotifyclient.AuthService{
+		Store:         spotifyclient.Store,
+		CodeExchanger: exchanger,
+	}
+
 	router := gin.New()
-	router.GET("/callback", authz.HandleCallbackWith(exchanger))
+	router.GET("/callback", service.HandleCallback())
 
 	req := httptest.NewRequest(http.MethodGet, fmt.Sprintf("/callback?code=PASTE-YOUR-CODE-HERE"), nil)
 	resp := httptest.NewRecorder()
