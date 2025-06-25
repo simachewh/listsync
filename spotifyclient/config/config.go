@@ -16,9 +16,10 @@ type Config struct {
 }
 
 func Load() Config {
-	err := godotenv.Load("../../.env")
-	if err != nil {
-		log.Println("Error loading .env file")
+	if err := godotenv.Load("../../.env"); err != nil {
+		if !os.IsNotExist(err) {
+			log.Println("Error loading .env file")
+		}
 	}
 	return Config{
 		ClientId:      os.Getenv("SPOTIFY_CLIENT_ID"),
