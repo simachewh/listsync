@@ -16,9 +16,15 @@ type Config struct {
 }
 
 func Load() Config {
-	if err := godotenv.Load("../../.env"); err != nil {
-		if !os.IsNotExist(err) {
-			log.Println("Error loading .env file")
+	err := godotenv.Load("../../.env")
+	env := os.Getenv("ENVIRONMENT")
+	if env == "prod" {
+		if err != nil {
+			if !os.IsNotExist(err) {
+				log.Println("Error loading .env file")
+			} else {
+				log.Println("No .env file found")
+			}
 		}
 	}
 	return Config{
